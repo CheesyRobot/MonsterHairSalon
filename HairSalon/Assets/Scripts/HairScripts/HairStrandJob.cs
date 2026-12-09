@@ -18,6 +18,7 @@ public class HairStrandJob : MonoBehaviour
         public float3 oldPos;
         public float radius;
         public Color color;
+        public float wet;
 
         /*public HairSegment(Vector3 pos, float rad, Color col)
         {
@@ -49,6 +50,11 @@ public class HairStrandJob : MonoBehaviour
     private float factor2 = 0.5f;
     [SerializeField] private float friction = 0.5f;
 
+    [Header("Wetness")]
+    [SerializeField] private float wetDarkness = 0.2f;
+    [SerializeField] private float dryingSpeed = 0.05f;
+    private bool hasWet;
+
     private List<HairSegment> segments = new List<HairSegment>();
     private NativeArray<HairSegment> nativeSegments;
     private List<GameObject> colliderObjs = new List<GameObject>();
@@ -74,7 +80,9 @@ public class HairStrandJob : MonoBehaviour
 
     void LateUpdate()
     {
-        // Rebuild the gradient only when something was painted or cut
+        if (hasWet) Dry();
+
+        // Rebuild the gradient only when something was painted, cut, wetted or is drying
         if (colorsDirty) ApplyColors();
     }
 
@@ -318,6 +326,26 @@ public class HairStrandJob : MonoBehaviour
         colorsDirty = true;
     }
 
+    // Wet around a knot, radius is how many knots on each side are affected
+    public void WetAtKnot(int knotIndex, int radius, float amount)
+    {
+        if (knotIndex < 0 || knotIndex >= segments.Count) return;
+
+        bool changed = false;
+        for (int i = knotIndex - radius; i <= knotIndex + radius; i++)
+        {
+            if (i < 0 || i >= segments.Count) continue;
+            float falloff = 1f - (Mathf.Abs(i - knotIndex) / (float)(radius + 1));
+            HairSegment s = segments[i];
+            float newWet = Mathf.Clamp01(s.wet + amount * falloff);
+            if (newWet != s.wet) { s.wet = newWet; segments[i] = s; changed = true; }
+        }
+        if (changed)
+        {
+            hasWet = true;
+            colorsDirty = true;
+        }
+    }
 
     // Get the current paint color of a knot
     public Color GetKnotColor(int knotIndex)
@@ -352,7 +380,7 @@ public class HairStrandJob : MonoBehaviour
 
             // Average the colors of those knots
             Color sum = Color.black;
-            for (int i = from; i <= to; i++) sum += segments[i].color;
+            for (int i = from; i <= to; i++) sum += Color.Lerp(segments[i].color, Color.black, segments[i].wet * wetDarkness);
             colorKeys[k] = new GradientColorKey(sum / (to - from + 1), t);
         }
 
@@ -486,6 +514,50 @@ public class HairStrandJob : MonoBehaviour
                 }
             }
         }
+    }
+
+    // Hair positions relative to the strand, used when the character is moved to another pose
+    private List<Vector3> savedLocalShape = new List<Vector3>();
+
+    // Remember the shape of the hair relative to its root
+    public void SaveLocalShape()
+    {
+        savedLocalShape.Clear();
+        for (int i = 0; i < segments.Count; i++)
+            savedLocalShape.Add(transform.InverseTransformPoint(segments[i].currentPos));
+    }
+
+    // Put the hair back in the same shape at the new place of its root and stop its movement
+    public void RestoreLocalShape()
+    {
+        if (savedLocalShape.Count != segments.Count) return;
+        for (int i = 0; i < segments.Count; i++)
+        {
+            HairSegment s = segments[i];
+            s.currentPos = transform.TransformPoint(savedLocalShape[i]);
+            s.oldPos = s.currentPos;
+            segments[i] = s;
+        }
+    }
+
+    // Wet knots slowly dry back to their normal color
+    private void Dry()
+    {
+        float amount = dryingSpeed * Time.deltaTime;
+        bool stillWet = false;
+
+        for (int i = 0; i < segments.Count; i++)
+        {
+            HairSegment s = segments[i];
+            if (s.wet <= 0f) continue;
+
+            s.wet = Mathf.Max(0f, s.wet - amount);
+            segments[i] = s;
+            if (s.wet > 0f) stillWet = true;
+        }
+
+        hasWet = stillWet;
+        colorsDirty = true;
     }
 }
 
