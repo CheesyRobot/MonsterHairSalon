@@ -7423,7 +7423,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e2f21cb08680e154f8a3d83bcf7f1cfa, type: 2}
+  - {fileID: 2100000, guid: 3d6fc095e8ebb1a4f858baba43b5be09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13454,6 +13454,7 @@ MonoBehaviour:
   - Hair dyeing
   - Hair washing
   - Hair styling
+  - Hair braiding
   - Hair trim
   maxWants: 3
   showerSwap: {fileID: 483411980}
@@ -17171,7 +17172,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e2f21cb08680e154f8a3d83bcf7f1cfa, type: 2}
+  - {fileID: 2100000, guid: 3d6fc095e8ebb1a4f858baba43b5be09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18524,7 +18525,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e2f21cb08680e154f8a3d83bcf7f1cfa, type: 2}
+  - {fileID: 2100000, guid: 3d6fc095e8ebb1a4f858baba43b5be09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22270,7 +22271,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8135023674665499069, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8518324294302271954, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -22515,7 +22516,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e2f21cb08680e154f8a3d83bcf7f1cfa, type: 2}
+  - {fileID: 2100000, guid: 3d6fc095e8ebb1a4f858baba43b5be09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
