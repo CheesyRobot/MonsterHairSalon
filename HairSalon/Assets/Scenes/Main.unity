@@ -13454,7 +13454,6 @@ MonoBehaviour:
   - Hair dyeing
   - Hair washing
   - Hair styling
-  - Hair braiding
   - Hair trim
   maxWants: 3
   showerSwap: {fileID: 483411980}
@@ -13472,8 +13471,6 @@ MonoBehaviour:
   - Vampire
   skinTargets:
   - renderer: {fileID: 1813249626}
-    materialIndex: 0
-  - renderer: {fileID: 1280451128}
     materialIndex: 0
   colorProperty: _BaseColor
   skinProfiles:
@@ -22397,11 +22394,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5441361209521627566, guid: a922f6e4a2041e441bb1acf7805fa3c4, type: 3}
   m_PrefabInstance: {fileID: 1275866784}
-  m_PrefabAsset: {fileID: 0}
---- !u!137 &1280451128 stripped
-SkinnedMeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 3375520201293236051, guid: 38e744787337ffa4a83a952dbfb58f4c, type: 3}
-  m_PrefabInstance: {fileID: 3645697083211395572}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1280451133 stripped
 MonoBehaviour:
