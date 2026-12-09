@@ -259,7 +259,7 @@ MonoBehaviour:
   segmentCount: 7
   totalLength: 0.25
   hairThickness: 0.02
-  baseColor: {r: 1, g: 1, b: 1, a: 1}
+  baseColor: {r: 0.9056604, g: 0.8607545, b: 0.71342117, a: 1}
   gravity:
     x: 0
     y: -9.81
@@ -271,6 +271,7 @@ MonoBehaviour:
   damping: 0.98
   friction: 0.5
   segmentLength: 0
+  initializeOnStartup: 0
 --- !u!1 &5045554762995988590
 GameObject:
   m_ObjectHideFlags: 0
