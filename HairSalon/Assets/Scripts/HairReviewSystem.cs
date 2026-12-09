@@ -28,8 +28,10 @@ public class HairReviewSystem : MonoBehaviour
     [Header("Speed")]
     public float baseSeconds = 20f;     
     public float secondsPerWish = 25f;  // extra par time for every wish
-    [Tooltip("Taking this many times the par time gives 1 star")]
     public float slowestMultiplier = 3f;
+    public bool Active => active;
+    public float ParSeconds => baseSeconds + secondsPerWish * wishCount;
+    public float SecondsLeft => Mathf.Max(0f, ParSeconds - (Time.time - startTime));
 
     [Header("Overall experience weights")]
     public float lengthWeight = 0.35f;
@@ -78,6 +80,9 @@ public class HairReviewSystem : MonoBehaviour
         r.overall = Mathf.Clamp(Mathf.RoundToInt(weighted), 1, 5);
 
         LastResult = r;
+
+
+
         ShowResult(r);
         return r;
     }

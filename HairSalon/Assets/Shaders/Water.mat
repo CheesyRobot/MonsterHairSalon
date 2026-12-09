@@ -42,14 +42,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Clip: 0.207
+    - _Clip: 0.247
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _BaseColor: {r: 0.65085423, g: 2.904241, b: 4.1812453, a: 1}
+    - _BaseColor: {r: 0.024214694, g: 0.23921569, b: 0.4644352, a: 0.41960785}
     - _MainTextColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MainTextSpeed: {r: 0, g: -0.95, b: 0, a: 0}
-    - _MainTextTilling: {r: 2.18, g: 1.01, b: 0, a: 0}
+    - _MainTextSpeed: {r: 0.36, g: -0.95, b: 0, a: 0}
+    - _MainTextTilling: {r: 5.31, g: 0.7, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3898547055254923329
