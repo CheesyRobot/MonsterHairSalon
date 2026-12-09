@@ -65,6 +65,7 @@ public class ClientGenerator : MonoBehaviour
     [Header("Review")]
     public HairReviewSystem reviewSystem;
     public Color[] dyeColors = { Color.red, Color.blue, Color.green, Color.magenta, Color.yellow };
+    private string[] dyeColorNames = { "red", "blue", "green", "magenta", "yellow" };
     public float nextClientDelay = 6f;
     public Image targetColorImage; // optional swatch on the TV, shown only for dyeing clients
 
@@ -115,7 +116,9 @@ public class ClientGenerator : MonoBehaviour
         else targetLengthRatio = 1f;
 
         bool wantsDye = currentWants.Contains("Hair dyeing");
-        targetColor = wantsDye ? dyeColors[Random.Range(0, dyeColors.Length)] : OriginalHairColor();
+        int dyeNum = Random.Range(0, dyeColors.Length);
+        targetColor = wantsDye ? dyeColors[dyeNum] : OriginalHairColor();
+        string dyeName = dyeColorNames[dyeNum];
         if (targetColorImage != null)
         {
             targetColorImage.gameObject.SetActive(wantsDye);
@@ -125,7 +128,10 @@ public class ClientGenerator : MonoBehaviour
         // Tell the player the wanted length
         List<string> shown = new List<string>();
         foreach (string w in currentWants)
-            shown.Add((w == "Haircut" || w == "Hair trim") ? w + " (to " + Mathf.RoundToInt(targetLengthRatio * 100) + "%)" : w);
+        {
+            shown.Add((w == "Haircut" || w == "Hair trim") ? w + " (to " + Mathf.RoundToInt(targetLengthRatio * 100) + "%)" : 
+                (w == "Hair dyeing") ? w + " " + dyeName:w);
+        }
         wantsText.text = "Wants: " + string.Join(", ", shown);
     }
 

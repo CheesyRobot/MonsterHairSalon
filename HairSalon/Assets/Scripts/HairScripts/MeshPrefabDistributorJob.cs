@@ -78,6 +78,7 @@ public class MeshPrefabDistributorJob : MonoBehaviour
 
         }
         instantiatedPrefabsList.Clear();
+        prefabUvs.Clear();
     }
 
     public void GenerateHairstyle(HairStyleSO style)
