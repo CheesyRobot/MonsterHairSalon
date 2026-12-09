@@ -2480,7 +2480,6 @@ MonoBehaviour:
   - Hair dyeing
   - Hair washing
   - Hair styling
-  - Hair braiding
   - Hair trim
   maxWants: 3
   hairDistributor: {fileID: 1280451133}

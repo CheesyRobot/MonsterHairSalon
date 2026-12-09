@@ -13,7 +13,7 @@ public class ClientGenerator : MonoBehaviour
     //Lists the random client is picked from, edit these in the Inspector or here
     public string[] names = { "Morgana", "Lilith", "Isolde", "Beatrice", "Seraphina", "Willow", "Rowena", "Esmeralda", "Ophelia", "Griselda", "Mavis", "Persephone" };
     public string[] types = { "Zombie", "Vampire", "Werewolf" };
-    public string[] wants = { "Haircut", "Hair dyeing", "Hair washing", "Hair styling", "Hair braiding", "Hair trim" };
+    public string[] wants = { "Haircut", "Hair dyeing", "Hair washing", "Hair styling", "Hair trim" }; // "Hair braiding"
 
     //How many things a client can want at most, every client wants at least 1
     public int maxWants = 3;
