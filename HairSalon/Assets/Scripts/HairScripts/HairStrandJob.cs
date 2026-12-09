@@ -6,6 +6,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Profiling;
 
 [RequireComponent(typeof(LineRenderer))]
@@ -27,6 +28,7 @@ public class HairStrandJob : MonoBehaviour
         }*/
     }
     private bool initialized = false;
+    public int distributorIndex { private set; get; } = -1;
 
     [Header("Hair Generation")]
     [SerializeField] private int segmentCount = 20;
@@ -63,6 +65,7 @@ public class HairStrandJob : MonoBehaviour
     private const int MaxGradientKeys = 8;
 
     public bool initializeOnStartup = false;
+    MeshPrefabDistributorJob distributor;
     void Start()
     {
         if(initializeOnStartup)
@@ -308,6 +311,10 @@ public class HairStrandJob : MonoBehaviour
             s.color = Color.Lerp(segments[i].color, color, strength * falloff);
             segments[i] = s;
         }
+        if(knotIndex == 0)
+        {
+            distributor.PaintHaircapTexture(this);
+        }
         colorsDirty = true;
     }
 
@@ -373,6 +380,15 @@ public class HairStrandJob : MonoBehaviour
     public void SetTotalSegments(int value)
     {
         segmentCount = value;
+    }
+
+    public void SetDistributor(MeshPrefabDistributorJob dist)
+    {
+        distributor = dist;
+    }
+    public void SetDistributorIndex(int i)
+    {
+        distributorIndex = i;
     }
 
     public Color GetAverageColor()
