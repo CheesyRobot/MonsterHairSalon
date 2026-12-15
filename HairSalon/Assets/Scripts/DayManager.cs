@@ -16,6 +16,9 @@ public class DayManager : MonoBehaviour
     public float nightEndProgress = 90f; 
     public float nightFadeSeconds = 30f;
 
+    [Header("Next day")]
+    public GameObject nextDayButton;
+
     public bool IsNight { get; private set; }
     public int TotalStars { get; private set; }
     public int ClientsServed { get; private set; }
@@ -32,6 +35,7 @@ public class DayManager : MonoBehaviour
             cycle.CycleProgress = morningProgress;
         }
         if (summaryText != null) summaryText.gameObject.SetActive(false);
+        if (nextDayButton != null) nextDayButton.SetActive(false);
     }
 
     private void Update()
@@ -42,18 +46,18 @@ public class DayManager : MonoBehaviour
         float progress;
         if (elapsed < dayLengthSeconds)
         {
-            //Morning to dusk
+            
             progress = Mathf.Lerp(morningProgress, nightStartProgress, elapsed / dayLengthSeconds);
         }
         else
         {
-            //The night falls once, the clients are told to close the salon
+            
             if (!IsNight)
             {
                 IsNight = true;
                 if (clientGenerator != null) clientGenerator.OnNightFall();
             }
-            //Dusk to deep night
+            
             float t = Mathf.Clamp01((elapsed - dayLengthSeconds) / Mathf.Max(nightFadeSeconds, 0.01f));
             progress = Mathf.Lerp(nightStartProgress, nightEndProgress, t);
         }
@@ -61,14 +65,14 @@ public class DayManager : MonoBehaviour
         cycle.CycleProgress = Mathf.Repeat(progress, 100f);
     }
 
-    //Called by the ClientGenerator when a client has been reviewed
+    
     public void AddReview(int stars)
     {
         TotalStars += stars;
         ClientsServed++;
     }
 
-    //Called by the ClientGenerator when the night has fallen and nobody is in the chair anymore
+    
     public void EndDay()
     {
         if (dayEnded) return;
@@ -80,6 +84,34 @@ public class DayManager : MonoBehaviour
             summaryText.text = "Day over!\nClients served: " + ClientsServed +
                 "\nStars collected: " + TotalStars + " / " + (ClientsServed * 5);
         }
+        if (nextDayButton != null) nextDayButton.SetActive(true);
+
         Debug.Log("Day over, stars collected: " + TotalStars + " from " + ClientsServed + " clients");
+    }
+
+    public void StartNewDay()
+    {
+        if (!dayEnded) return;
+
+        dayEnded = false;
+        IsNight = false;
+        elapsed = 0f;
+
+        
+        ClientsServed = 0;
+        TotalStars = 0;
+
+        if (summaryText != null) summaryText.gameObject.SetActive(false);
+        if (nextDayButton != null) nextDayButton.SetActive(false);
+
+        if (cycle != null)
+        {
+            cycle.CycleProgress = morningProgress;
+        }
+
+        Debug.Log("New day started");
+
+        
+        if (clientGenerator != null) clientGenerator.NextClient();
     }
 }

@@ -307,4 +307,12 @@ public class ClientGenerator : MonoBehaviour
         if (hairImage != null) hairImage.gameObject.SetActive(false);
         if (targetColorImage != null) targetColorImage.gameObject.SetActive(false);
     }
+
+    public void ResetForNewDay()
+    {
+        clientAccepted = false;
+        CancelInvoke();
+        if (clientObject != null) clientObject.SetActive(false);
+        SetMirrorObjects(false);
+    }
 }
