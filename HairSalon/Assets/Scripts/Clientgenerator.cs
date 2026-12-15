@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using System.Collections;
 
 public class ClientGenerator : MonoBehaviour
 {
@@ -13,12 +14,14 @@ public class ClientGenerator : MonoBehaviour
     //Lists the random client is picked from, edit these in the Inspector or here
     public string[] names = { "Morgana", "Lilith", "Isolde", "Beatrice", "Seraphina", "Willow", "Rowena", "Esmeralda", "Ophelia", "Griselda", "Mavis", "Persephone" };
     public string[] types = { "Zombie", "Vampire", "Werewolf" };
-    public string[] wants = { "Haircut", "Hair dyeing", "Hair washing", "Hair styling", "Hair braiding", "Hair trim" };
+    public string[] wants = { "Haircut", "Hair dyeing", "Hair washing", "Hair styling", "Hair trim" };
 
     //How many things a client can want at most, every client wants at least 1
     public int maxWants = 3;
 
     private bool clientAccepted;
+
+    public ShowerSeatSwap showerSwap;
 
     //The hair a client type gets, the type has to be written exactly like in the types list
     [System.Serializable]
@@ -31,6 +34,10 @@ public class ClientGenerator : MonoBehaviour
     [Header("Hair")]
     public MeshPrefabDistributorJob hairDistributor;
     public HairProfile[] hairProfiles;
+
+    [Header("Mirror")]
+    public GameObject[] mirrorObjects;
+    public string[] noReflectionTypes = {"Vampire"};
 
     //The skin tint a client type gets, the type has to be written exactly like in the types list
     [System.Serializable]
@@ -65,6 +72,7 @@ public class ClientGenerator : MonoBehaviour
     [Header("Review")]
     public HairReviewSystem reviewSystem;
     public Color[] dyeColors = { Color.red, Color.blue, Color.green, Color.magenta, Color.yellow };
+    private string[] dyeColorNames = { "red", "blue", "green", "magenta", "yellow" };
     public float nextClientDelay = 6f;
     public Image targetColorImage; // optional swatch on the TV, shown only for dyeing clients
 
@@ -77,6 +85,8 @@ public class ClientGenerator : MonoBehaviour
     //All the things the current client wants
     public List<string> currentWants = new List<string>();
 
+    public DayManager dayManager;
+
     private void Start()
     {
         NextClient();
@@ -86,11 +96,21 @@ public class ClientGenerator : MonoBehaviour
     public void NextClient()
     {
         CancelInvoke(nameof(NextClient));
+        if (showerSwap != null) showerSwap.ReturnToStart();
+        if (dayManager != null && dayManager.IsNight)
+        {
+            if (clientObject != null) clientObject.SetActive(false);
+            SetMirrorObjects(false);
+            ShowClosed();
+            dayManager.EndDay();
+            return;
+        }
         currentName = names[Random.Range(0, names.Length)];
         currentType = types[Random.Range(0, types.Length)];
 
         //The character is hidden until the client is accepted, the TV picture shows the client before that
         if (clientObject != null) clientObject.SetActive(false);
+        SetMirrorObjects(false);
         SetPicture();
 
         //How many things this client wants (Random.Range with ints leaves out the max value)
@@ -115,7 +135,9 @@ public class ClientGenerator : MonoBehaviour
         else targetLengthRatio = 1f;
 
         bool wantsDye = currentWants.Contains("Hair dyeing");
-        targetColor = wantsDye ? dyeColors[Random.Range(0, dyeColors.Length)] : OriginalHairColor();
+        int dyeNum = Random.Range(0, dyeColors.Length);
+        targetColor = wantsDye ? dyeColors[dyeNum] : OriginalHairColor();
+        string dyeName = dyeColorNames[dyeNum];
         if (targetColorImage != null)
         {
             targetColorImage.gameObject.SetActive(wantsDye);
@@ -125,7 +147,10 @@ public class ClientGenerator : MonoBehaviour
         // Tell the player the wanted length
         List<string> shown = new List<string>();
         foreach (string w in currentWants)
-            shown.Add((w == "Haircut" || w == "Hair trim") ? w + " (to " + Mathf.RoundToInt(targetLengthRatio * 100) + "%)" : w);
+        {
+            shown.Add((w == "Haircut" || w == "Hair trim") ? w + " (to " + Mathf.RoundToInt(targetLengthRatio * 100) + "%)" : 
+                (w == "Hair dyeing") ? w + " " + dyeName:w);
+        }
         wantsText.text = "Wants: " + string.Join(", ", shown);
     }
 
@@ -212,11 +237,21 @@ public class ClientGenerator : MonoBehaviour
         if (clientObject != null) clientObject.SetActive(true);
         SpawnHair();
         SetSkin();
+        SetMirrorObjects(System.Array.IndexOf(noReflectionTypes, currentType) < 0);
+    }
+
+    // Mirror copies are only shown while a client sits in the chair, and never for the types that have no reflection
+    private void SetMirrorObjects(bool visible)
+    {
+        if (mirrorObjects == null) return;
+        foreach (GameObject go in mirrorObjects)
+            if (go != null) go.SetActive(visible);
     }
 
     //Hook this to the On Pressed event of the yes button
     public void Accept()
     {
+        if (dayManager != null && dayManager.IsNight) return;
         if (clientAccepted || IsInvoking(nameof(NextClient))) return; // already serving, or review is showing
         clientAccepted = true;
 
@@ -247,7 +282,37 @@ public class ClientGenerator : MonoBehaviour
     {
         if (!clientAccepted || reviewSystem == null) return;
         clientAccepted = false;
-        reviewSystem.Finish();
+        HairReviewSystem.Result result = reviewSystem.Finish();
+        if (dayManager != null) dayManager.AddReview(result.overall);
         Invoke(nameof(NextClient), nextClientDelay);
+    }
+
+    public void doExitGame()
+    {
+        Application.Quit();
+    }
+
+    public void OnNightFall()
+    {
+        if (!clientAccepted && !IsInvoking(nameof(NextClient))) NextClient();
+    }
+
+    //Replaces the client on the TV with a closed message
+    private void ShowClosed()
+    {
+        clientText.text = "The salon is closed";
+        typeText.text = "";
+        wantsText.text = "See you tomorrow!";
+        if (faceImage != null) faceImage.gameObject.SetActive(false);
+        if (hairImage != null) hairImage.gameObject.SetActive(false);
+        if (targetColorImage != null) targetColorImage.gameObject.SetActive(false);
+    }
+
+    public void ResetForNewDay()
+    {
+        clientAccepted = false;
+        CancelInvoke();
+        if (clientObject != null) clientObject.SetActive(false);
+        SetMirrorObjects(false);
     }
 }

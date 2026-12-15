@@ -358,7 +358,8 @@ MonoBehaviour:
   requireTriggerToPaint: 0
   bristleRenderer: {fileID: 1100910815376127077}
   colorProperty: _BaseColor
-  clipList: []
+  clipList:
+  - {fileID: 8300000, guid: cee8dbb8358995242837a469113bafc0, type: 3}
 --- !u!82 &1896086316699909608
 AudioSource:
   m_ObjectHideFlags: 0
