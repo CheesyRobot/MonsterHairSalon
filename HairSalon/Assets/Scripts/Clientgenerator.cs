@@ -85,6 +85,8 @@ public class ClientGenerator : MonoBehaviour
     //All the things the current client wants
     public List<string> currentWants = new List<string>();
 
+    public DayManager dayManager;
+
     private void Start()
     {
         NextClient();
@@ -95,6 +97,14 @@ public class ClientGenerator : MonoBehaviour
     {
         CancelInvoke(nameof(NextClient));
         if (showerSwap != null) showerSwap.ReturnToStart();
+        if (dayManager != null && dayManager.IsNight)
+        {
+            if (clientObject != null) clientObject.SetActive(false);
+            SetMirrorObjects(false);
+            ShowClosed();
+            dayManager.EndDay();
+            return;
+        }
         currentName = names[Random.Range(0, names.Length)];
         currentType = types[Random.Range(0, types.Length)];
 
@@ -241,6 +251,7 @@ public class ClientGenerator : MonoBehaviour
     //Hook this to the On Pressed event of the yes button
     public void Accept()
     {
+        if (dayManager != null && dayManager.IsNight) return;
         if (clientAccepted || IsInvoking(nameof(NextClient))) return; // already serving, or review is showing
         clientAccepted = true;
 
@@ -271,7 +282,29 @@ public class ClientGenerator : MonoBehaviour
     {
         if (!clientAccepted || reviewSystem == null) return;
         clientAccepted = false;
-        reviewSystem.Finish();
+        HairReviewSystem.Result result = reviewSystem.Finish();
+        if (dayManager != null) dayManager.AddReview(result.overall);
         Invoke(nameof(NextClient), nextClientDelay);
+    }
+
+    public void doExitGame()
+    {
+        Application.Quit();
+    }
+
+    public void OnNightFall()
+    {
+        if (!clientAccepted && !IsInvoking(nameof(NextClient))) NextClient();
+    }
+
+    //Replaces the client on the TV with a closed message
+    private void ShowClosed()
+    {
+        clientText.text = "The salon is closed";
+        typeText.text = "";
+        wantsText.text = "See you tomorrow!";
+        if (faceImage != null) faceImage.gameObject.SetActive(false);
+        if (hairImage != null) hairImage.gameObject.SetActive(false);
+        if (targetColorImage != null) targetColorImage.gameObject.SetActive(false);
     }
 }

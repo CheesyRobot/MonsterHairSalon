@@ -26,9 +26,16 @@ public class HairReviewSystem : MonoBehaviour
     public float colorWorstError = 0.4f;
 
     [Header("Speed")]
-    public float baseSeconds = 20f;     
+    public float baseSeconds = 20f;
     public float secondsPerWish = 25f;  // extra par time for every wish
-    public float slowestMultiplier = 3f;
+    [Tooltip("Time used compared to the par time (1 = exactly the par time). Up to this gives 5 stars")]
+    public float fiveStarsUpTo = 0.5f;
+    [Tooltip("Up to this gives 4 stars")]
+    public float fourStarsUpTo = 0.667f;
+    [Tooltip("Up to this gives 3 stars, finished in time")]
+    public float threeStarsUpTo = 1f;
+    [Tooltip("Up to this gives 2 stars, later than this gives 1 star (1.5 = late by half of the par time)")]
+    public float twoStarsUpTo = 1.5f;
     public bool Active => active;
     public float ParSeconds => baseSeconds + secondsPerWish * wishCount;
     public float SecondsLeft => Mathf.Max(0f, ParSeconds - (Time.time - startTime));
@@ -50,7 +57,7 @@ public class HairReviewSystem : MonoBehaviour
     private int wishCount;
     private float startTime;
 
-    
+
     public void BeginSession(float lengthRatio, Color color, int wishes)
     {
         targetLengthRatio = lengthRatio;
@@ -60,7 +67,7 @@ public class HairReviewSystem : MonoBehaviour
         active = true;
     }
 
-    
+
     public Result Finish()
     {
         if (!active)
@@ -126,22 +133,27 @@ public class HairReviewSystem : MonoBehaviour
         return ErrorToStars(errorSum / counted, colorPerfectError, colorWorstError);
     }
 
-    
+
     private int ScoreSpeed()
     {
-        float par = baseSeconds + secondsPerWish * wishCount;
-        float elapsed = Time.time - startTime;
-        return ErrorToStars(elapsed / par, 1f, slowestMultiplier);
+        // How much of the par time was used, 1 = exactly the par time
+        float used = (Time.time - startTime) / ParSeconds;
+
+        if (used <= fiveStarsUpTo) return 5;
+        if (used <= fourStarsUpTo) return 4;
+        if (used <= threeStarsUpTo) return 3;
+        if (used < twoStarsUpTo) return 2;
+        return 1;
     }
 
-    
+
     private static int ErrorToStars(float error, float perfect, float worst)
     {
         float t = Mathf.InverseLerp(worst, perfect, error); // 1 at perfect 0 at worst
         return 1 + Mathf.RoundToInt(t * 4f);
     }
 
-    
+
     private static float ColorDistance(Color a, Color b)
     {
         return new Vector3(a.r - b.r, a.g - b.g, a.b - b.b).magnitude / 1.732f;
@@ -156,7 +168,7 @@ public class HairReviewSystem : MonoBehaviour
         Debug.Log($"Review - Length {r.length}, Color {r.color}, Speed {r.speed}, Overall {r.overall}");
     }
 
-    
+
     private static string Stars(int n)
     {
         n = Mathf.Clamp(n, 0, 5);
